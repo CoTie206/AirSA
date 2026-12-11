@@ -31,7 +31,7 @@ MongoDB mặc định kết nối tại `mongodb://localhost:27017`, database `A
 
 ## Chạy Hadoop MapReduce
 
-Cần JDK, Maven và Hadoop đã được cấu hình. Hướng dẫn biên dịch và chạy job nằm trong [`mapreduce/README.md`](mapreduce/README.md).
+Cần JDK 17 trở lên, Maven và Hadoop 3.5.0 đã cấu hình HDFS. Tạo `backend/.env` từ mẫu và điền `HADOOP_HOME` theo đường dẫn Hadoop trên máy. Hướng dẫn biên dịch và chạy job nằm trong [`mapreduce/README.md`](mapreduce/README.md).
 
 ## Nhánh Git của nhóm
 - `HOANGCONGTIEN` — Hoàng Công Tiến, MongoDB.

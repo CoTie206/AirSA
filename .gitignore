@@ -6,3 +6,9 @@ __pycache__/
 .vs/
 .vscode/
 target/
+
+.maven-cache/
+.maven-settings.xml
+.hadoop-conf/
+.hadoop-data/
+.hadoop-logs/
