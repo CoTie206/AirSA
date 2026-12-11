@@ -29,3 +29,7 @@ Sau đó mở http://127.0.0.1:5000 trên trình duyệt.
 - `NGHIEMVANTRONG` — Nghiêm Văn Trọng, kết nối backend.
 - `main` — Nhánh chính; thay đổi được gộp qua Pull Request sau khi có người duyệt.
 
+## Hadoop MapReduce (Phạm Văn Thái)
+
+Module `mapreduce/` đếm các bản ghi hợp lệ theo trạng thái, hãng bay, hạng ghế, tuyến bay và tháng. Job bỏ qua dòng chú thích/tiêu đề, báo counter cho dòng lỗi và xuất kết quả TSV ba cột. Xem [`mapreduce/README.md`](mapreduce/README.md) để biết yêu cầu, cách biên dịch và cách chạy trên HDFS. Hadoop MapReduce là bước xử lý riêng; dashboard vẫn dùng MongoDB qua backend cho tới khi có bước nạp kết quả Hadoop vào database.
+
