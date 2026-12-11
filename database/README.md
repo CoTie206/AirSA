@@ -1,7 +1,7 @@
 # Cơ sở dữ liệu MongoDB
 
-## Collection
-Dự án lưu dữ liệu trong collection `tinh_trang_ghe` thuộc database `AirSA`.
+## Bộ sưu tập (collection)
+Dự án lưu dữ liệu trong bộ sưu tập (collection) `tinh_trang_ghe` thuộc database `AirSA`.
 
 Mỗi tài liệu tương ứng với một dòng dữ liệu trong tệp TSV, gồm các trường:
 
@@ -28,7 +28,9 @@ MONGODB_DATABASE=AirSA
 Không đưa tệp `.env` chứa thông tin kết nối thật lên GitHub.
 
 ## Các thao tác trong `backend/db.py`
-- `get_database()`: lấy database để backend sử dụng.`r`n- `them_nhieu_ban_ghi(danh_sach)`: thêm nhiều tài liệu.
+- `get_database()`: lấy database để backend sử dụng.
+- `lay_collection()`: lấy bộ sưu tập dữ liệu ghế.
+- `them_nhieu_ban_ghi(danh_sach)`: thêm nhiều tài liệu.
 - `tim_ban_ghi(bo_loc)`: tìm tài liệu theo bộ lọc MongoDB.
 - `dem_theo_trang_thai()`: đếm bản ghi theo trạng thái.
 - `dong_ket_noi()`: đóng kết nối khi ứng dụng dừng.
@@ -45,4 +47,5 @@ db.tinh_trang_ghe.aggregate([
 ```
 
 Các thống kê phức tạp và xử lý dữ liệu lớn thuộc phần Hadoop MapReduce; MongoDB đảm nhiệm lưu trữ và truy vấn dữ liệu của ứng dụng.
+
 

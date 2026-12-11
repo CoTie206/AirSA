@@ -50,3 +50,4 @@ def dong_ket_noi():
     """Đóng kết nối MongoDB khi ứng dụng dừng."""
     _client.close()
 
+
