@@ -1,7 +1,7 @@
 /*
  * AirSA - giao diện web (Vũ Hoàng Anh)
  *
- * Giao diện gọi 3 API do backend (Nghiêm Văn Trọng) cung cấp.
+ * Giao diện gọi API do backend (Nghiêm Văn Trọng) cung cấp.
  * Nếu chưa có API, trang tự chuyển sang DỮ LIỆU MẪU để vẫn xem và thử được giao diện.
  *
  * Bộ lọc dùng chung cho cả 3 API (tham số query, bỏ trống thì không gửi):
@@ -201,7 +201,7 @@
       }
     });
     const mota = trangThai.map((m) => `${m.gia_tri} ${Math.round((m.so_ban_ghi / tong) * 100)}%`).join(', ');
-    khoang.setAttribute('aria-label', tong ? `Tỷ lệ các trạng thái ghế: ${mota}` : 'Chưa có dữ liệu để vẽ khoang máy bay');
+    khoang.setAttribute('aria-label', tong ? `Tỷ trọng bản ghi theo trạng thái: ${mota}` : 'Chưa có dữ liệu để vẽ biểu đồ');
   }
 
   function veChuGiai(trangThai, tong) {
@@ -292,6 +292,63 @@
     $('#tom-tat').textContent = 'Không tải được dữ liệu từ máy chủ. Kiểm tra backend và MongoDB rồi tải lại trang.';
   }
 
+  /* ---------------- Hadoop MapReduce ---------------- */
+
+  function veKetQuaMapReduce(lanChay) {
+    const bang = $('#mapreduce-bang');
+    const thongBao = $('#mapreduce-thong-bao');
+    const chiTiet = $('#mapreduce-chi-tiet');
+    bang.replaceChildren();
+    chiTiet.textContent = '';
+
+    if (!lanChay || !Array.isArray(lanChay.ket_qua) || !lanChay.ket_qua.length) {
+      thongBao.textContent = 'Chưa có kết quả MapReduce. Hãy chuẩn bị JAR và tệp đầu vào trên HDFS rồi chạy phân tích.';
+      return;
+    }
+
+    thongBao.textContent = `Lần chạy ${lanChay.run_id || ''}: ${dinhDangSo(lanChay.so_nhom || lanChay.ket_qua.length)} nhóm kết quả.`;
+    chiTiet.textContent = `Bản ghi từ MongoDB: ${dinhDangSo(lanChay.so_dong_nguon || 0)} | Đầu vào HDFS: ${lanChay.input_path || '—'} | Kết quả HDFS: ${lanChay.output_path || '—'} | Thời gian: ${lanChay.thoi_gian || '—'}`;
+    lanChay.ket_qua.forEach((muc) => {
+      const dong = tao('tr', {},
+        tao('td', { text: muc.chieu_phan_tich }),
+        tao('td', { text: muc.gia_tri }),
+        tao('td', { class: 'so', text: dinhDangSo(muc.so_ban_ghi) }));
+      bang.append(dong);
+    });
+  }
+
+  async function taiKetQuaMapReduce() {
+    try {
+      veKetQuaMapReduce(await layJson('/api/mapreduce/results'));
+    } catch (loi) {
+      $('#mapreduce-thong-bao').textContent = 'Chưa tải được kết quả MapReduce từ backend. Kiểm tra ứng dụng và MongoDB.';
+      console.error(loi);
+    }
+  }
+
+  async function chayMapReduceTrenHadoop() {
+    const nut = $('#chay-mapreduce');
+    const thongBao = $('#mapreduce-thong-bao');
+    nut.disabled = true;
+    nut.setAttribute('aria-busy', 'true');
+    thongBao.textContent = 'Đang chạy Hadoop MapReduce. Lần chạy có thể mất vài phút…';
+    try {
+      const phanHoi = await fetch('/api/mapreduce/run', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+      });
+      const duLieu = await phanHoi.json();
+      if (!phanHoi.ok) throw new Error(duLieu.loi || `Backend trả về mã ${phanHoi.status}`);
+      veKetQuaMapReduce(duLieu);
+    } catch (loi) {
+      thongBao.textContent = `Không chạy được MapReduce: ${loi.message}`;
+      console.error(loi);
+    } finally {
+      nut.disabled = false;
+      nut.removeAttribute('aria-busy');
+    }
+  }
+
   /* ---------------- Bộ lọc và sự kiện ---------------- */
 
   function dienBoLoc(boLoc) {
@@ -347,6 +404,7 @@
     });
     $('#trang-truoc').addEventListener('click', () => { state.trang -= 1; taiLai(); });
     $('#trang-sau').addEventListener('click', () => { state.trang += 1; taiLai(); });
+    $('#chay-mapreduce').addEventListener('click', chayMapReduceTrenHadoop);
   }
 
   /* ---------------- Luồng chính ---------------- */
@@ -387,6 +445,7 @@
     dienBoLoc(boLoc);
     guiSuKien();
     taiLai();
+    taiKetQuaMapReduce();
   }
 
   khoiDong();

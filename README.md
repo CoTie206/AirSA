@@ -39,3 +39,4 @@ Cần JDK, Maven và Hadoop đã được cấu hình. Hướng dẫn biên dị
 - `PHAMVANTHAI` — Phạm Văn Thái, Hadoop MapReduce.
 - `NGHIEMVANTRONG` — Nghiêm Văn Trọng, kết nối backend.
 - `main` — Nhánh chính; thay đổi được gộp qua Pull Request sau khi có người duyệt.
+

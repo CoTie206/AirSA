@@ -68,6 +68,7 @@ h1 {
 }
 .mo-ta { margin: 0 0 1.75rem; color: var(--muc-phu); max-width: 60ch; }
 .mo-ta strong { color: var(--muc); font-variant-numeric: tabular-nums; }
+.ghi-chu-du-lieu { margin: .75rem 0 0; color: var(--muc-phu); font-size: .88rem; }
 
 /* Khoang máy bay: mỗi ghế là một phần trăm số bản ghi */
 .khoang {
@@ -176,6 +177,15 @@ tbody tr:hover { background: #f5f8fb; }
 .phan-trang { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
 .phan-trang span { color: var(--muc-phu); font-size: .92rem; font-variant-numeric: tabular-nums; }
 
+/* ---------- Kết quả Hadoop MapReduce ---------- */
+.mapreduce { border-top: 2px solid var(--muc); }
+.mapreduce-dau-muc { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.mapreduce-mo-ta { margin: -.35rem 0 1rem; max-width: 70ch; color: var(--muc-phu); font-size: .92rem; }
+.mapreduce-thong-bao { margin: 0 0 .4rem; font-weight: 600; }
+.mapreduce-chi-tiet { margin: 0 0 .8rem; color: var(--muc-phu); font-size: .85rem; overflow-wrap: anywhere; }
+.mapreduce-bang { margin-top: .75rem; }
+#chay-mapreduce[aria-busy="true"] { opacity: .7; cursor: wait; }
+
 .chan-trang { padding: 1.5rem 0 2.5rem; color: var(--muc-phu); font-size: .88rem; border-top: 1px solid var(--vien); }
 .chan-trang p { margin: 0; }
 
@@ -185,6 +195,7 @@ tbody tr:hover { background: #f5f8fb; }
   .cot, .cot:first-child, .cot:last-child { padding: 1.25rem 0; }
   .cot + .cot { border-left: 0; border-top: 1px solid var(--vien); }
   .khoang { gap: 3px; padding: 14px 26px 14px 16px; }
+  .mapreduce-dau-muc { flex-direction: column; }
 }
 @media (max-width: 520px) {
   .dau-trang { flex-wrap: wrap; }
