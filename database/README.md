@@ -29,8 +29,6 @@ pip install -r backend\requirements.txt
 py backend\import_data.py
 ```
 
-Nếu tệp dữ liệu nằm ở nơi khác, sửa biến `DUONG_DAN_TEP` trong `backend/import_data.py`.
-
 ## Xem dữ liệu bằng MongoDB Compass
 Kết nối tới URI `mongodb://localhost:27017`, sau đó mở cơ sở dữ liệu `AirSA` và bộ sưu tập `tinh_trang_ghe`. Để dùng MongoDB Atlas, đặt URI do Atlas cung cấp vào `backend/.env`.
 
