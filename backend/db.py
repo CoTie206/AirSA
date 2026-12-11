@@ -11,6 +11,7 @@ load_dotenv(Path(__file__).with_name('.env'))
 _client = MongoClient(getenv('MONGODB_URI', 'mongodb://localhost:27017'))
 _database = _client[getenv('MONGODB_DATABASE', 'AirSA')]
 _collection = _database['tinh_trang_ghe']
+_mapreduce_collection = _database['ket_qua_mapreduce']
 
 
 def get_database():
@@ -44,6 +45,20 @@ def dem_theo_trang_thai():
         {'trang_thai': dong['_id'], 'so_ban_ghi': dong['so_ban_ghi']}
         for dong in _collection.aggregate(pipeline)
     ]
+
+
+def luu_ket_qua_mapreduce(lan_chay):
+    """Lưu một lần chạy và toàn bộ kết quả tổng hợp trong một tài liệu."""
+    _mapreduce_collection.insert_one(lan_chay)
+
+
+def lay_ket_qua_mapreduce_moi_nhat():
+    """Lấy lần chạy MapReduce gần nhất để giao diện hiển thị."""
+    return _mapreduce_collection.find_one(
+        {},
+        {'_id': 0},
+        sort=[('thoi_gian', -1)],
+    )
 
 
 def dong_ket_noi():

@@ -27,23 +27,40 @@ mvn -f mapreduce/pom.xml clean package
 
 JAR được tạo ở `mapreduce/target/airsas-mapreduce-1.0.0.jar`.
 
-## Chạy trên HDFS
+## Chạy từ giao diện web
 
-Ví dụ nếu tệp nằm tại `D:\Download\9.airline_seat_may2026.txt`:
+Backend chạy job trên ảnh chụp dữ liệu hiện có trong MongoDB; không cần tự xuất hoặc tải tệp TSV lên HDFS:
+
+1. Cấu hình `.env` trong `backend/` từ `.env.example`. Đặt `HADOOP_HOME` trỏ tới thư mục Hadoop có `bin/hadoop.cmd` (Windows) và cấu hình HDFS đang chạy.
+2. Đảm bảo MongoDB có dữ liệu trong `AirSA.tinh_trang_ghe`.
+3. Biên dịch JAR tại thư mục gốc dự án:
+
+   ```powershell
+   mvn -f mapreduce/pom.xml clean package
+   ```
+
+4. Đảm bảo máy đã khởi động HDFS và Flask. Mở trang AirSA, nhấn **Chạy phân tích MapReduce**.
+5. Backend tạo TSV từ MongoDB, đưa tệp lên HDFS, chạy JAR với thư mục output riêng cho từng lần chạy, đọc các tệp `part-r-*`, rồi lưu kết quả vào `AirSA.ket_qua_mapreduce`.
+
+Hadoop client dùng để biên dịch và Hadoop cluster cần tương thích. Có thể cấu hình `AIRSA_HADOOP_CMD`, `AIRSA_MAPREDUCE_JAR`, `AIRSA_HDFS_INPUT_ROOT`, `AIRSA_HDFS_OUTPUT_ROOT` và `AIRSA_MAPREDUCE_TIMEOUT` trong `backend/.env`. Mặc định job chờ tối đa 900 giây. Mỗi lần chạy tạo thư mục HDFS mới, không xóa output cũ.
+
+## Chạy thủ công trên HDFS
+
+Nếu muốn chạy riêng job để trình diễn MapReduce, tệp TSV phải có bảy cột theo thứ tự đã mô tả ở trên. Ví dụ:
 
 ```powershell
 hadoop fs -mkdir -p /airsas/input
-hadoop fs -put D:\Download\9.airline_seat_may2026.txt /airsas/input/
+hadoop fs -put "C:\Users\ADMIN\Downloads\9.airline_seat_may2026.txt" /airsas/input/
 hadoop jar mapreduce/target/airsas-mapreduce-1.0.0.jar /airsas/input /airsas/output_may2026
 hadoop fs -cat /airsas/output_may2026/part-r-00000
 ```
 
-Thư mục output không được tồn tại trước khi chạy. Nếu cần chạy lại, chọn tên output mới hoặc chủ động xóa đúng thư mục kết quả cũ bằng `hadoop fs -rm -r /airsas/output_may2026`.
+Thư mục output không được tồn tại trước khi chạy. Khi chạy lại thủ công, chọn tên output khác hoặc chủ động xóa đúng thư mục output cũ.
 
 ## Bộ đếm job
 
 Job báo số dòng hợp lệ, dòng bình luận, dòng tiêu đề và dòng sai cấu trúc/tháng. Dòng sai bị bỏ qua thay vì làm job thất bại.
 
-## Kết nối với dashboard
+## Diễn giải kết quả
 
-Job này là phần xử lý phân tán độc lập. Dashboard hiện đọc và tổng hợp dữ liệu từ MongoDB qua API backend. Để hiển thị trực tiếp kết quả Hadoop, cần một bước nạp output MapReduce vào MongoDB hoặc một API đọc HDFS; module này không tự ghi vào MongoDB.
+Mỗi kết quả có ba cột `chieu_phan_tich`, `gia_tri`, `so_ban_ghi`. Backend hiển thị số dòng được gom theo trạng thái, hãng bay, hạng ghế, tuyến hoặc tháng. Đây không phải số ghế vật lý hay số hành khách.

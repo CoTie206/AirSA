@@ -27,8 +27,9 @@
       <h1 id="tieu-de">Tình trạng ghế trên các chuyến bay</h1>
       <p class="mo-ta">Dữ liệu tháng 5/2026. <span id="tong-so">Đang tải số liệu...</span></p>
 
-      <div id="khoang" class="khoang" role="img" aria-label="Biểu đồ khoang máy bay thể hiện tỷ lệ các trạng thái ghế"></div>
+      <div id="khoang" class="khoang" role="img" aria-label="Biểu đồ thể hiện tỷ trọng bản ghi theo trạng thái"></div>
       <ul id="chu-giai" class="chu-giai" aria-label="Lọc theo trạng thái"></ul>
+      <p class="ghi-chu-du-lieu">Mỗi ô trong sơ đồ biểu thị tỷ trọng bản ghi, không đại diện cho một ghế thực tế.</p>
     </section>
 
     <section class="thong-ke" aria-label="Thống kê theo nhóm">
@@ -44,6 +45,32 @@
         <h2>Tuyến bay nhiều bản ghi nhất</h2>
         <ol id="tk-tuyen" class="thanh"></ol>
       </div>
+    </section>
+
+    <section id="phan-tich-mapreduce" class="du-lieu mapreduce" aria-labelledby="tieu-de-mapreduce">
+      <div class="mapreduce-dau-muc">
+        <div>
+          <h2 id="tieu-de-mapreduce">Phân tích Hadoop MapReduce</h2>
+          <p class="mapreduce-mo-ta">Backend lấy dữ liệu MongoDB, đưa bản chụp lên HDFS, chạy Hadoop MapReduce rồi lưu kết quả vào MongoDB để xem tại đây.</p>
+        </div>
+        <button type="button" id="chay-mapreduce" class="nut-phu">Chạy phân tích MapReduce</button>
+      </div>
+      <p id="mapreduce-thong-bao" class="mapreduce-thong-bao" role="status" aria-live="polite">Đang kiểm tra kết quả gần nhất…</p>
+      <p id="mapreduce-chi-tiet" class="mapreduce-chi-tiet"></p>
+      <div class="bang-cuon">
+        <table>
+          <caption class="chi-doc">Kết quả Hadoop MapReduce gần nhất</caption>
+          <thead>
+            <tr>
+              <th scope="col">Chiều phân tích</th>
+              <th scope="col">Giá trị</th>
+              <th scope="col" class="so">Số bản ghi</th>
+            </tr>
+          </thead>
+          <tbody id="mapreduce-bang"></tbody>
+        </table>
+      </div>
+      <p class="ghi-chu-du-lieu">Số liệu là số dòng hợp lệ theo từng chiều phân tích, không phải số ghế hay số hành khách.</p>
     </section>
 
     <section id="bang-du-lieu" class="du-lieu" aria-labelledby="tieu-de-bang">
