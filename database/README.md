@@ -1,7 +1,7 @@
 # Cơ sở dữ liệu MongoDB
 
 ## Bộ sưu tập (collection)
-Dự án lưu dữ liệu trong bộ sưu tập (collection) `tinh_trang_ghe` thuộc database `AirSA`.
+Dự án lưu dữ liệu trong bộ sưu tập (collection) `tinh_trang_ghe` thuộc cơ sở dữ liệu `AirSA`.
 
 Mỗi tài liệu tương ứng với một dòng dữ liệu trong tệp TSV, gồm các trường:
 
@@ -15,10 +15,27 @@ Mỗi tài liệu tương ứng với một dòng dữ liệu trong tệp TSV, g
 | `hang_ghe` | Chuỗi | Hạng ghế |
 | `thang` | Số nguyên | Tháng dữ liệu |
 
-Không dùng riêng `chuyen_bay` làm khóa duy nhất vì mã chuyến có thể lặp. Dữ liệu cũng không có mã ghế hoặc thời điểm cập nhật, nên không dùng để xác định ghế vật lý hay trạng thái mới nhất.
+Không dùng riêng `chuyen_bay` làm khóa duy nhất vì mã chuyến có thể lặp. Tệp không có mã ghế hoặc thời điểm cập nhật, nên dữ liệu không xác định ghế vật lý hay trạng thái mới nhất.
 
-## Kết nối
-Tạo tệp `backend/.env` từ `backend/.env.example`, sau đó điền URI MongoDB của nhóm:
+## Nạp dữ liệu
+Script `backend/import_data.py` đọc tệp `D:\Download\9.airline_seat_may2026.txt`, bỏ qua dòng chú thích và dòng sai cấu trúc, rồi nạp bản ghi vào MongoDB. Nếu collection đã có dữ liệu, script dừng để tránh nhập trùng.
+
+Mở PowerShell tại thư mục dự án và chạy:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r backend\requirements.txt
+py backend\import_data.py
+```
+
+Nếu tệp dữ liệu nằm ở nơi khác, sửa biến `DUONG_DAN_TEP` trong `backend/import_data.py`.
+
+## Xem dữ liệu bằng MongoDB Compass
+Kết nối tới URI `mongodb://localhost:27017`, sau đó mở cơ sở dữ liệu `AirSA` và bộ sưu tập `tinh_trang_ghe`. Để dùng MongoDB Atlas, đặt URI do Atlas cung cấp vào `backend/.env`.
+
+## Kết nối ứng dụng
+Tạo `backend/.env` từ `backend/.env.example` nếu chưa có, rồi điền URI MongoDB của nhóm:
 
 ```text
 MONGODB_URI=mongodb://localhost:27017
@@ -28,7 +45,7 @@ MONGODB_DATABASE=AirSA
 Không đưa tệp `.env` chứa thông tin kết nối thật lên GitHub.
 
 ## Các thao tác trong `backend/db.py`
-- `get_database()`: lấy database để backend sử dụng.
+- `get_database()`: lấy cơ sở dữ liệu để backend sử dụng.
 - `lay_collection()`: lấy bộ sưu tập dữ liệu ghế.
 - `them_nhieu_ban_ghi(danh_sach)`: thêm nhiều tài liệu.
 - `tim_ban_ghi(bo_loc)`: tìm tài liệu theo bộ lọc MongoDB.
@@ -46,6 +63,4 @@ db.tinh_trang_ghe.aggregate([
 ])
 ```
 
-Các thống kê phức tạp và xử lý dữ liệu lớn thuộc phần Hadoop MapReduce; MongoDB đảm nhiệm lưu trữ và truy vấn dữ liệu của ứng dụng.
-
-
+Các thống kê MapReduce thuộc phần xử lý dữ liệu; MongoDB đảm nhiệm lưu trữ và truy vấn dữ liệu ứng dụng.
