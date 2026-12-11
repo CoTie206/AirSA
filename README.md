@@ -33,6 +33,9 @@ MongoDB mặc định kết nối tại `mongodb://localhost:27017`, database `A
 
 Cần JDK, Maven và Hadoop đã được cấu hình. Hướng dẫn biên dịch và chạy job nằm trong [`mapreduce/README.md`](mapreduce/README.md).
 
-## Làm việc nhóm
-
-Mỗi thành viên làm trên nhánh riêng, tạo Pull Request về `main` và nhờ một thành viên khác duyệt trước khi gộp.
+## Nhánh Git của nhóm
+- `HOANGCONGTIEN` — Hoàng Công Tiến, MongoDB.
+- `VUHOANGANH` — Vũ Hoàng Anh, giao diện web.
+- `PHAMVANTHAI` — Phạm Văn Thái, Hadoop MapReduce.
+- `NGHIEMVANTRONG` — Nghiêm Văn Trọng, kết nối backend.
+- `main` — Nhánh chính; thay đổi được gộp qua Pull Request sau khi có người duyệt.
