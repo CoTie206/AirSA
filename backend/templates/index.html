@@ -4,14 +4,110 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AirSA - Phân tích tình trạng ghế</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <main>
-    <h1>AirSA</h1>
-    <p>Hệ thống phân tích dữ liệu tình trạng ghế trên chuyến bay.</p>
-    <p id="status">Đang kết nối...</p>
+  <a class="bo-qua" href="#bang-du-lieu">Đến bảng dữ liệu</a>
+
+  <header class="dau-trang khung">
+    <div class="thuong-hieu">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
+        <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/>
+      </svg>
+      <span>AirSA</span>
+    </div>
+    <p id="nguon" class="nguon" role="status" data-che-do="dang-ket-noi">Đang kết nối...</p>
+  </header>
+
+  <main class="khung">
+    <section class="mo-dau" aria-labelledby="tieu-de">
+      <h1 id="tieu-de">Tình trạng ghế trên các chuyến bay</h1>
+      <p class="mo-ta">Dữ liệu tháng 5/2026. <span id="tong-so">Đang tải số liệu...</span></p>
+
+      <div id="khoang" class="khoang" role="img" aria-label="Biểu đồ khoang máy bay thể hiện tỷ lệ các trạng thái ghế"></div>
+      <ul id="chu-giai" class="chu-giai" aria-label="Lọc theo trạng thái"></ul>
+    </section>
+
+    <section class="thong-ke" aria-label="Thống kê theo nhóm">
+      <div class="cot">
+        <h2>Hãng bay</h2>
+        <ol id="tk-hang_bay" class="thanh"></ol>
+      </div>
+      <div class="cot">
+        <h2>Hạng ghế</h2>
+        <ol id="tk-hang_ghe" class="thanh"></ol>
+      </div>
+      <div class="cot">
+        <h2>Tuyến bay nhiều bản ghi nhất</h2>
+        <ol id="tk-tuyen" class="thanh"></ol>
+      </div>
+    </section>
+
+    <section id="bang-du-lieu" class="du-lieu" aria-labelledby="tieu-de-bang">
+      <h2 id="tieu-de-bang">Danh sách bản ghi</h2>
+
+      <form id="bo-loc" class="bo-loc" autocomplete="off">
+        <label class="o-tim">
+          <span>Mã chuyến bay</span>
+          <input type="search" id="loc-q" name="q" placeholder="Ví dụ: VN123">
+        </label>
+        <label>
+          <span>Hãng bay</span>
+          <select id="loc-hang_bay" name="hang_bay"></select>
+        </label>
+        <label>
+          <span>Nơi đi</span>
+          <select id="loc-noi_di" name="noi_di"></select>
+        </label>
+        <label>
+          <span>Nơi đến</span>
+          <select id="loc-noi_den" name="noi_den"></select>
+        </label>
+        <label>
+          <span>Hạng ghế</span>
+          <select id="loc-hang_ghe" name="hang_ghe"></select>
+        </label>
+        <label>
+          <span>Trạng thái</span>
+          <select id="loc-trang_thai" name="trang_thai"></select>
+        </label>
+        <button type="button" id="xoa-loc" class="nut-phu">Xóa bộ lọc</button>
+      </form>
+
+      <p id="tom-tat" class="tom-tat" aria-live="polite"></p>
+
+      <div class="bang-cuon">
+        <table>
+          <caption class="chi-doc">Bản ghi tình trạng ghế theo bộ lọc hiện tại</caption>
+          <thead>
+            <tr>
+              <th scope="col">Chuyến bay</th>
+              <th scope="col">Hãng bay</th>
+              <th scope="col">Tuyến bay</th>
+              <th scope="col">Hạng ghế</th>
+              <th scope="col">Trạng thái</th>
+              <th scope="col" class="so">Tháng</th>
+            </tr>
+          </thead>
+          <tbody id="than-bang"></tbody>
+        </table>
+      </div>
+
+      <nav class="phan-trang" aria-label="Phân trang">
+        <button type="button" id="trang-truoc" class="nut-phu">Trang trước</button>
+        <span id="so-trang" aria-live="polite"></span>
+        <button type="button" id="trang-sau" class="nut-phu">Trang sau</button>
+      </nav>
+    </section>
   </main>
+
+  <footer class="chan-trang khung">
+    <p>AirSA - Phân tích dữ liệu tình trạng ghế bằng Hadoop MapReduce và MongoDB.</p>
+  </footer>
+
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
 </html>

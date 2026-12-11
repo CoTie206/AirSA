@@ -1,8 +1,393 @@
-fetch('/api/health')
-  .then((response) => response.json())
-  .then((data) => {
-    document.querySelector('#status').textContent = `Trạng thái hệ thống: ${data.status}`;
-  })
-  .catch(() => {
-    document.querySelector('#status').textContent = 'Không kết nối được máy chủ.';
-  });
+/*
+ * AirSA - giao diện web (Vũ Hoàng Anh)
+ *
+ * Giao diện gọi 3 API do backend (Nghiêm Văn Trọng) cung cấp.
+ * Nếu chưa có API, trang tự chuyển sang DỮ LIỆU MẪU để vẫn xem và thử được giao diện.
+ *
+ * Bộ lọc dùng chung cho cả 3 API (tham số query, bỏ trống thì không gửi):
+ *   q          tìm một phần mã chuyến bay (chuyen_bay)
+ *   hang_bay, noi_di, noi_den, hang_ghe, trang_thai   khớp chính xác
+ *
+ * GET /api/filters
+ *   -> { "hang_bay": [...], "noi_di": [...], "noi_den": [...], "hang_ghe": [...], "trang_thai": [...] }
+ *
+ * GET /api/stats?<bộ lọc>
+ *   -> { "tong": 1200,
+ *        "trang_thai": [{ "gia_tri": "...", "so_ban_ghi": 10 }],
+ *        "hang_bay":   [{ "gia_tri": "...", "so_ban_ghi": 10 }],
+ *        "hang_ghe":   [{ "gia_tri": "...", "so_ban_ghi": 10 }],
+ *        "tuyen":      [{ "noi_di": "SGN", "noi_den": "HAN", "so_ban_ghi": 10 }]   (tối đa 8 tuyến) }
+ *
+ * GET /api/records?<bộ lọc>&trang=1&gioi_han=15
+ *   -> { "tong": 1200, "trang": 1, "gioi_han": 15,
+ *        "du_lieu": [{ chuyen_bay, hang_bay, noi_di, noi_den, trang_thai, hang_ghe, thang }] }
+ */
+(() => {
+  'use strict';
+
+  const TRUONG_LOC = ['hang_bay', 'noi_di', 'noi_den', 'hang_ghe', 'trang_thai'];
+  const BANG_MAU = ['#0b6e99', '#f2a03d', '#c8434f', '#5e9c76', '#7c6a9c', '#8794a3'];
+  const SO_GHE = 100;
+  const GIOI_HAN = 15;
+
+  const state = {
+    cheDo: 'mau',            // 'that' = dùng API, 'mau' = dữ liệu mẫu
+    loc: { q: '', hang_bay: '', noi_di: '', noi_den: '', hang_ghe: '', trang_thai: '' },
+    trang: 1,
+    tongBanGhi: 0,
+    mau: new Map(),          // giá trị trạng thái -> màu
+    duLieuMau: [],
+    yeuCau: 0,
+  };
+
+  const $ = (selector) => document.querySelector(selector);
+  const dinhDangSo = (n) => Number(n).toLocaleString('vi-VN');
+
+  function tao(tag, thuocTinh = {}, ...con) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(thuocTinh)) {
+      if (v === null || v === undefined || v === false) continue;
+      if (k === 'text') e.textContent = v;
+      else if (k === 'style') e.style.cssText = v;
+      else e.setAttribute(k, v === true ? '' : v);
+    }
+    e.append(...con);
+    return e;
+  }
+
+  function mauCua(ten) {
+    if (!state.mau.has(ten)) state.mau.set(ten, BANG_MAU[state.mau.size % BANG_MAU.length]);
+    return state.mau.get(ten);
+  }
+
+  function dangLoc() {
+    return Object.values(state.loc).some((v) => v !== '');
+  }
+
+  /* ---------------- Lớp dữ liệu: API thật hoặc dữ liệu mẫu ---------------- */
+
+  function thamSoLoc() {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(state.loc)) if (v !== '') q.set(k, v);
+    return q;
+  }
+
+  async function layJson(duong, thamSo = new URLSearchParams()) {
+    const chuoi = thamSo.toString();
+    const phanHoi = await fetch(chuoi ? `${duong}?${chuoi}` : duong, { headers: { Accept: 'application/json' } });
+    if (!phanHoi.ok) throw new Error(`${duong} trả về mã ${phanHoi.status}`);
+    if (!(phanHoi.headers.get('content-type') || '').includes('json')) throw new Error(`${duong} không trả về JSON`);
+    return phanHoi.json();
+  }
+
+  function locMau(ds) {
+    const q = state.loc.q.trim().toLowerCase();
+    return ds.filter((b) =>
+      (!q || b.chuyen_bay.toLowerCase().includes(q)) &&
+      TRUONG_LOC.every((t) => !state.loc[t] || b[t] === state.loc[t]));
+  }
+
+  function demTheo(ds, truong) {
+    const m = new Map();
+    ds.forEach((b) => m.set(b[truong], (m.get(b[truong]) || 0) + 1));
+    return [...m].map(([gia_tri, so_ban_ghi]) => ({ gia_tri, so_ban_ghi })).sort((a, b) => b.so_ban_ghi - a.so_ban_ghi);
+  }
+
+  function duyNhat(ds, truong) {
+    return [...new Set(ds.map((b) => b[truong]))].sort((a, b) => a.localeCompare(b, 'vi'));
+  }
+
+  async function layBoLoc() {
+    if (state.cheDo === 'that') return layJson('/api/filters');
+    return Object.fromEntries(TRUONG_LOC.map((t) => [t, duyNhat(state.duLieuMau, t)]));
+  }
+
+  async function layThongKe() {
+    if (state.cheDo === 'that') return layJson('/api/stats', thamSoLoc());
+    const ds = locMau(state.duLieuMau);
+    const tuyen = new Map();
+    ds.forEach((b) => {
+      const khoa = `${b.noi_di}|${b.noi_den}`;
+      tuyen.set(khoa, (tuyen.get(khoa) || 0) + 1);
+    });
+    return {
+      tong: ds.length,
+      trang_thai: demTheo(ds, 'trang_thai'),
+      hang_bay: demTheo(ds, 'hang_bay'),
+      hang_ghe: demTheo(ds, 'hang_ghe'),
+      tuyen: [...tuyen]
+        .map(([khoa, so_ban_ghi]) => ({ noi_di: khoa.split('|')[0], noi_den: khoa.split('|')[1], so_ban_ghi }))
+        .sort((a, b) => b.so_ban_ghi - a.so_ban_ghi).slice(0, 8),
+    };
+  }
+
+  async function layBanGhi() {
+    if (state.cheDo === 'that') {
+      const q = thamSoLoc();
+      q.set('trang', state.trang);
+      q.set('gioi_han', GIOI_HAN);
+      return layJson('/api/records', q);
+    }
+    const ds = locMau(state.duLieuMau);
+    const batDau = (state.trang - 1) * GIOI_HAN;
+    return { tong: ds.length, trang: state.trang, gioi_han: GIOI_HAN, du_lieu: ds.slice(batDau, batDau + GIOI_HAN) };
+  }
+
+  /* Dữ liệu mẫu cố định (cùng kết quả mỗi lần mở), chỉ dùng khi backend chưa có API. */
+  function taoDuLieuMau() {
+    let hatGiong = 20260501;
+    const ngauNhien = () => {
+      hatGiong = (hatGiong + 0x6d2b79f5) | 0;
+      let t = Math.imul(hatGiong ^ (hatGiong >>> 15), 1 | hatGiong);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const chon = (ds) => {
+      let r = ngauNhien();
+      for (const [giaTri, trongSo] of ds) { if ((r -= trongSo) <= 0) return giaTri; }
+      return ds[ds.length - 1][0];
+    };
+    const hang = [['Vietnam Airlines|VN', .38], ['Vietjet Air|VJ', .34], ['Bamboo Airways|QH', .18], ['Vietravel Airlines|VU', .10]];
+    const san = [['SGN', .28], ['HAN', .26], ['DAD', .14], ['CXR', .10], ['PQC', .08], ['HUI', .05], ['VII', .05], ['HPH', .04]];
+    const hangGhe = [['Phổ thông', .72], ['Phổ thông đặc biệt', .18], ['Thương gia', .10]];
+    const trangThai = [['Còn trống', .34], ['Đã đặt', .41], ['Hết chỗ', .15], ['Đang giữ chỗ', .10]];
+
+    const ds = [];
+    for (let i = 0; i < 1200; i += 1) {
+      const [tenHang, tienTo] = chon(hang).split('|');
+      const noiDi = chon(san);
+      let noiDen = chon(san);
+      while (noiDen === noiDi) noiDen = chon(san);
+      ds.push({
+        chuyen_bay: `${tienTo}${100 + Math.floor(ngauNhien() * 900)}`,
+        hang_bay: tenHang,
+        noi_di: noiDi,
+        noi_den: noiDen,
+        trang_thai: chon(trangThai),
+        hang_ghe: chon(hangGhe),
+        thang: 5,
+      });
+    }
+    return ds.sort((a, b) => a.chuyen_bay.localeCompare(b.chuyen_bay));
+  }
+
+  /* ---------------- Vẽ giao diện ---------------- */
+
+  function chiaGhe(muc, tong) {
+    if (!tong) return [];
+    const chia = muc.map((m) => {
+      const x = (m.so_ban_ghi / tong) * SO_GHE;
+      return { m, n: Math.floor(x), du: x - Math.floor(x) };
+    });
+    let con = SO_GHE - chia.reduce((a, c) => a + c.n, 0);
+    [...chia].sort((a, b) => b.du - a.du).forEach((c) => { if (con > 0) { c.n += 1; con -= 1; } });
+    return chia;
+  }
+
+  function veKhoang(trangThai, tong) {
+    const khoang = $('#khoang');
+    khoang.replaceChildren();
+    const chia = chiaGhe(trangThai, tong);
+    const hangGhe = [1, 2, 4, 5];   // hàng 3 là lối đi
+    let i = 0;
+    chia.forEach(({ m, n }) => {
+      for (let k = 0; k < n; k += 1, i += 1) {
+        const cot = Math.floor(i / 4);
+        khoang.append(tao('div', {
+          class: 'ghe',
+          title: m.gia_tri,
+          style: `grid-column:${cot + 1};grid-row:${hangGhe[i % 4]};--mau:${mauCua(m.gia_tri)};--cot:${cot}`,
+        }));
+      }
+    });
+    const mota = trangThai.map((m) => `${m.gia_tri} ${Math.round((m.so_ban_ghi / tong) * 100)}%`).join(', ');
+    khoang.setAttribute('aria-label', tong ? `Tỷ lệ các trạng thái ghế: ${mota}` : 'Chưa có dữ liệu để vẽ khoang máy bay');
+  }
+
+  function veChuGiai(trangThai, tong) {
+    const ul = $('#chu-giai');
+    ul.replaceChildren();
+    trangThai.forEach((m) => {
+      const phanTram = tong ? Math.round((m.so_ban_ghi / tong) * 100) : 0;
+      const nut = tao('button', { type: 'button', 'aria-pressed': String(state.loc.trang_thai === m.gia_tri) },
+        tao('i', { style: `--mau:${mauCua(m.gia_tri)}` }),
+        tao('b', { text: m.gia_tri }),
+        tao('span', { text: `${dinhDangSo(m.so_ban_ghi)} (${phanTram}%)` }));
+      nut.addEventListener('click', () => datLoc('trang_thai', m.gia_tri));
+      ul.append(tao('li', {}, nut));
+    });
+  }
+
+  function veThanh(idDanhSach, muc, truong) {
+    const ol = $(idDanhSach);
+    ol.replaceChildren();
+    if (!muc.length) { ol.append(tao('li', { class: 'trong', text: 'Chưa có số liệu.' })); return; }
+    const lon = Math.max(...muc.map((m) => m.so_ban_ghi));
+    muc.forEach((m) => {
+      const ten = truong === 'tuyen' ? `${m.noi_di} → ${m.noi_den}` : m.gia_tri;
+      const dangChon = truong === 'tuyen'
+        ? state.loc.noi_di === m.noi_di && state.loc.noi_den === m.noi_den
+        : state.loc[truong] === m.gia_tri;
+      const nut = tao('button', { type: 'button', 'aria-pressed': String(dangChon) },
+        tao('span', { class: 'ten', text: ten }),
+        tao('span', { class: 'so-luong', text: dinhDangSo(m.so_ban_ghi) }),
+        tao('span', { class: 'vet', 'aria-hidden': 'true' }, tao('i', { style: `width:${(m.so_ban_ghi / lon) * 100}%` })));
+      nut.addEventListener('click', () => {
+        if (truong === 'tuyen') datTuyen(m.noi_di, m.noi_den);
+        else datLoc(truong, m.gia_tri);
+      });
+      ol.append(tao('li', {}, nut));
+    });
+  }
+
+  function veBang(ketQua) {
+    const tbody = $('#than-bang');
+    tbody.replaceChildren();
+    if (!ketQua.du_lieu.length) {
+      const thongBao = dangLoc()
+        ? 'Không có bản ghi nào khớp bộ lọc. Hãy nhấn "Xóa bộ lọc" để xem lại toàn bộ.'
+        : 'Chưa có bản ghi nào. Nạp dữ liệu bằng lệnh: py backend\\import_data.py';
+      tbody.append(tao('tr', {}, tao('td', { class: 'rong', colspan: '6', text: thongBao })));
+    }
+    ketQua.du_lieu.forEach((b) => {
+      tbody.append(tao('tr', {},
+        tao('td', { class: 'ma-chuyen', text: b.chuyen_bay }),
+        tao('td', { text: b.hang_bay }),
+        tao('td', { class: 'tuyen', text: `${b.noi_di} → ${b.noi_den}` }),
+        tao('td', { text: b.hang_ghe }),
+        tao('td', {}, tao('span', { class: 'tt' }, tao('i', { style: `--mau:${mauCua(b.trang_thai)}` }), b.trang_thai)),
+        tao('td', { class: 'so', text: `Tháng ${b.thang}` })));
+    });
+
+    const tong = ketQua.tong;
+    const soTrang = Math.max(1, Math.ceil(tong / GIOI_HAN));
+    const tu = tong ? (ketQua.trang - 1) * GIOI_HAN + 1 : 0;
+    const den = Math.min(tong, ketQua.trang * GIOI_HAN);
+    $('#tom-tat').textContent = tong ? `Hiển thị ${dinhDangSo(tu)} đến ${dinhDangSo(den)} trong ${dinhDangSo(tong)} bản ghi.` : '';
+    $('#so-trang').textContent = `Trang ${dinhDangSo(ketQua.trang)} / ${dinhDangSo(soTrang)}`;
+    $('#trang-truoc').disabled = ketQua.trang <= 1;
+    $('#trang-sau').disabled = ketQua.trang >= soTrang;
+    state.tongBanGhi = tong;
+  }
+
+  function veTongSo(tong) {
+    $('#tong-so').replaceChildren(
+      tao('strong', { text: dinhDangSo(tong) }),
+      document.createTextNode(dangLoc() ? ' bản ghi khớp bộ lọc.' : ' bản ghi tình trạng ghế.'));
+  }
+
+  function hienNguon() {
+    const e = $('#nguon');
+    if (state.cheDo === 'that') {
+      e.dataset.cheDo = 'that';
+      e.textContent = 'Đang dùng dữ liệu từ máy chủ';
+    } else {
+      e.dataset.cheDo = 'mau';
+      e.textContent = 'Dữ liệu mẫu: backend chưa có API';
+    }
+  }
+
+  function hienLoi(loi) {
+    console.error(loi);
+    $('#tom-tat').textContent = 'Không tải được dữ liệu từ máy chủ. Kiểm tra backend và MongoDB rồi tải lại trang.';
+  }
+
+  /* ---------------- Bộ lọc và sự kiện ---------------- */
+
+  function dienBoLoc(boLoc) {
+    const nhan = { hang_bay: 'Tất cả hãng bay', noi_di: 'Tất cả nơi đi', noi_den: 'Tất cả nơi đến', hang_ghe: 'Tất cả hạng ghế', trang_thai: 'Tất cả trạng thái' };
+    TRUONG_LOC.forEach((t) => {
+      const chon = $(`#loc-${t}`);
+      chon.replaceChildren(tao('option', { value: '', text: nhan[t] }));
+      (boLoc[t] || []).forEach((giaTri) => chon.append(tao('option', { value: giaTri, text: giaTri })));
+      chon.value = state.loc[t];
+    });
+    // Gán màu theo thứ tự trạng thái để màu ổn định giữa các lần lọc.
+    (boLoc.trang_thai || []).forEach(mauCua);
+  }
+
+  function dongBoOLoc() {
+    TRUONG_LOC.forEach((t) => { $(`#loc-${t}`).value = state.loc[t]; });
+    $('#loc-q').value = state.loc.q;
+  }
+
+  function datLoc(truong, giaTri) {
+    state.loc[truong] = state.loc[truong] === giaTri ? '' : giaTri;   // nhấn lần nữa để bỏ lọc
+    state.trang = 1;
+    dongBoOLoc();
+    taiLai();
+  }
+
+  function datTuyen(noiDi, noiDen) {
+    const dangChon = state.loc.noi_di === noiDi && state.loc.noi_den === noiDen;
+    state.loc.noi_di = dangChon ? '' : noiDi;
+    state.loc.noi_den = dangChon ? '' : noiDen;
+    state.trang = 1;
+    dongBoOLoc();
+    taiLai();
+  }
+
+  function guiSuKien() {
+    TRUONG_LOC.forEach((t) => {
+      $(`#loc-${t}`).addEventListener('change', (e) => { state.loc[t] = e.target.value; state.trang = 1; taiLai(); });
+    });
+
+    let hen;
+    $('#loc-q').addEventListener('input', (e) => {
+      clearTimeout(hen);
+      hen = setTimeout(() => { state.loc.q = e.target.value.trim(); state.trang = 1; taiLai(); }, 250);
+    });
+
+    $('#bo-loc').addEventListener('submit', (e) => e.preventDefault());
+    $('#xoa-loc').addEventListener('click', () => {
+      Object.keys(state.loc).forEach((k) => { state.loc[k] = ''; });
+      state.trang = 1;
+      dongBoOLoc();
+      taiLai();
+    });
+    $('#trang-truoc').addEventListener('click', () => { state.trang -= 1; taiLai(); });
+    $('#trang-sau').addEventListener('click', () => { state.trang += 1; taiLai(); });
+  }
+
+  /* ---------------- Luồng chính ---------------- */
+
+  async function taiLai() {
+    const id = ++state.yeuCau;   // bỏ qua kết quả của yêu cầu cũ nếu người dùng lọc nhanh
+    try {
+      const [thongKe, banGhi] = await Promise.all([layThongKe(), layBanGhi()]);
+      if (id !== state.yeuCau) return;
+      // Giữ thứ tự và màu trạng thái ổn định giữa các lần lọc.
+      thongKe.trang_thai.forEach((m) => mauCua(m.gia_tri));
+      const thuTu = [...state.mau.keys()];
+      thongKe.trang_thai.sort((a, b) => thuTu.indexOf(a.gia_tri) - thuTu.indexOf(b.gia_tri));
+      veTongSo(thongKe.tong);
+      veKhoang(thongKe.trang_thai, thongKe.tong);
+      veChuGiai(thongKe.trang_thai, thongKe.tong);
+      veThanh('#tk-hang_bay', thongKe.hang_bay, 'hang_bay');
+      veThanh('#tk-hang_ghe', thongKe.hang_ghe, 'hang_ghe');
+      veThanh('#tk-tuyen', thongKe.tuyen, 'tuyen');
+      veBang(banGhi);
+    } catch (loi) {
+      if (id === state.yeuCau) hienLoi(loi);
+    }
+  }
+
+  async function khoiDong() {
+    let boLoc;
+    try {
+      boLoc = await layJson('/api/filters');
+      await layJson('/api/stats');
+      state.cheDo = 'that';
+    } catch (loi) {
+      state.cheDo = 'mau';
+      state.duLieuMau = taoDuLieuMau();
+      boLoc = await layBoLoc();
+    }
+    hienNguon();
+    dienBoLoc(boLoc);
+    guiSuKien();
+    taiLai();
+  }
+
+  khoiDong();
+})();
