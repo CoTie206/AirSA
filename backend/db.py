@@ -49,7 +49,9 @@ def dem_theo_trang_thai():
 
 def luu_ket_qua_mapreduce(lan_chay):
     """Lưu một lần chạy và toàn bộ kết quả tổng hợp trong một tài liệu."""
-    _mapreduce_collection.insert_one(lan_chay)
+    # PyMongo thêm _id trực tiếp vào dict được truyền vào; dùng bản sao để
+    # đối tượng trả về từ API vẫn có thể tuần tự hóa thành JSON.
+    _mapreduce_collection.insert_one(dict(lan_chay))
 
 
 def lay_ket_qua_mapreduce_moi_nhat():
