@@ -5,7 +5,7 @@ from pathlib import Path
 
 from db import lay_collection
 
-DUONG_DAN_TEP = Path(r"D:\Download\9.airline_seat_may2026.txt")
+DUONG_DAN_TEP = Path(__file__).resolve().parents[1] / "data" / "9.airline_seat_may2026.txt"
 TEN_TRUONG = [
     'chuyen_bay',
     'hang_bay',
