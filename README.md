@@ -29,5 +29,3 @@ Sau đó mở http://127.0.0.1:5000 trên trình duyệt.
 - `NGHIEMVANTRONG` — Nghiêm Văn Trọng, kết nối backend.
 - `main` — Nhánh chính; thay đổi được gộp qua Pull Request sau khi có người duyệt.
 
-## Quy ước ngôn ngữ
-Giao diện, nội dung hiển thị, tài liệu và chú thích trong mã nguồn sử dụng tiếng Việt. Tên bắt buộc theo chuẩn của thư viện hoặc công cụ được giữ nguyên.
