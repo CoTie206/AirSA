@@ -6,3 +6,6 @@ __pycache__/
 .vs/
 .vscode/
 target/
+
+.maven-cache/
+.maven-settings.xml

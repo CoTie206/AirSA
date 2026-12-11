@@ -14,7 +14,7 @@ Mỗi dòng kết quả có ba cột TSV: `chieu_phan_tich`, `gia_tri`, `so_ban_
 
 - JDK 17
 - Maven 3.8 trở lên
-- Hadoop 3.5.x đã cài và cấu hình client/HDFS; Hadoop phiên bản cluster phải tương thích với Hadoop client dùng lúc biên dịch.
+- Hadoop 3.5.0 đã cài và cấu hình client/HDFS để khớp với phiên bản khai báo trong `pom.xml`. Nếu dùng phiên bản khác, hãy đổi `hadoop.version` trong `pom.xml` cho trùng với cụm Hadoop.
 - Tệp TSV có bảy trường theo thứ tự: `chuyen_bay`, `hang_bay`, `noi_di`, `noi_den`, `trang_thai`, `hang_ghe`, `thang`.
 
 ## Biên dịch
@@ -31,7 +31,7 @@ JAR được tạo ở `mapreduce/target/airsas-mapreduce-1.0.0.jar`.
 
 Backend chạy job trên ảnh chụp dữ liệu hiện có trong MongoDB; không cần tự xuất hoặc tải tệp TSV lên HDFS:
 
-1. Cấu hình `.env` trong `backend/` từ `.env.example`. Đặt `HADOOP_HOME` trỏ tới thư mục Hadoop có `bin/hadoop.cmd` (Windows) và cấu hình HDFS đang chạy.
+1. Tạo `backend/.env` từ `.env.example`. Đặt `HADOOP_HOME` trỏ tới thư mục Hadoop 3.5.0 có `bin/hadoop.cmd` trên Windows (ví dụ `C:/Hadoop`) và bảo đảm HDFS đang chạy.
 2. Đảm bảo MongoDB có dữ liệu trong `AirSA.tinh_trang_ghe`.
 3. Biên dịch JAR tại thư mục gốc dự án:
 
@@ -50,7 +50,7 @@ Nếu muốn chạy riêng job để trình diễn MapReduce, tệp TSV phải c
 
 ```powershell
 hadoop fs -mkdir -p /airsas/input
-hadoop fs -put "C:\Users\ADMIN\Downloads\9.airline_seat_may2026.txt" /airsas/input/
+hadoop fs -put "data\9.airline_seat_may2026.txt" /airsas/input/
 hadoop jar mapreduce/target/airsas-mapreduce-1.0.0.jar /airsas/input /airsas/output_may2026
 hadoop fs -cat /airsas/output_may2026/part-r-00000
 ```
