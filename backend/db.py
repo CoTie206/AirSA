@@ -1,14 +1,52 @@
+"""Các thao tác MongoDB cơ bản cho dữ liệu AirSA."""
+
 from os import getenv
+from pathlib import Path
 
 from dotenv import load_dotenv
 from pymongo import MongoClient
 
-load_dotenv()
+load_dotenv(Path(__file__).with_name('.env'))
 
-MONGODB_URI = getenv('MONGODB_URI', 'mongodb://localhost:27017')
-MONGODB_DATABASE = getenv('MONGODB_DATABASE', 'airsas')
+_client = MongoClient(getenv('MONGODB_URI', 'mongodb://localhost:27017'))
+_database = _client[getenv('MONGODB_DATABASE', 'AirSA')]
+_collection = _database['tinh_trang_ghe']
 
 
 def get_database():
-    client = MongoClient(MONGODB_URI)
-    return client[MONGODB_DATABASE]
+    """Lấy database để backend sử dụng."""
+    return _database
+
+def lay_collection():
+    """Lấy collection chứa các bản ghi tình trạng ghế."""
+    return _collection
+
+
+def them_nhieu_ban_ghi(danh_sach):
+    """Thêm danh sách bản ghi; trả về số bản ghi đã thêm."""
+    if not danh_sach:
+        return 0
+    return len(_collection.insert_many(danh_sach).inserted_ids)
+
+
+def tim_ban_ghi(bo_loc=None):
+    """Tìm bản ghi theo các trường lọc tùy chọn."""
+    return list(_collection.find(bo_loc or {}, {'_id': 0}))
+
+
+def dem_theo_trang_thai():
+    """Đếm số bản ghi theo nhãn trạng thái."""
+    pipeline = [
+        {'$group': {'_id': '$trang_thai', 'so_ban_ghi': {'$sum': 1}}},
+        {'$sort': {'_id': 1}},
+    ]
+    return [
+        {'trang_thai': dong['_id'], 'so_ban_ghi': dong['so_ban_ghi']}
+        for dong in _collection.aggregate(pipeline)
+    ]
+
+
+def dong_ket_noi():
+    """Đóng kết nối MongoDB khi ứng dụng dừng."""
+    _client.close()
+
