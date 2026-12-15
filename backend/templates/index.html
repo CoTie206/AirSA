@@ -11,28 +11,62 @@
 </head>
 <body>
   <a class="bo-qua" href="#bang-du-lieu">Đến bảng dữ liệu</a>
+  <div class="app-shell">
+    <aside class="thanh-ben" aria-label="Thanh điều hướng chính">
+      <a class="thuong-hieu" href="#tong-quan" aria-label="AirSA, về tổng quan">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/>
+        </svg>
+        <span>AirSA<span class="thuong-hieu-dau">.</span></span>
+      </a>
+      <p class="nhom-menu">KHÔNG GIAN LÀM VIỆC</p>
+      <nav class="side-nav" aria-label="Khu vực dự án">
+        <a class="side-link is-active" href="#tong-quan" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+          <span>Tổng quan</span>
+        </a>
+        <a class="side-link" href="#thong-ke">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-5m5 5V8m5 8V4"/></svg>
+          <span>Phân tích dữ liệu</span>
+        </a>
+        <a class="side-link" href="#phan-tich-mapreduce">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M8 7l3 8m5-8-3 8M8 6h8"/></svg>
+          <span>Hadoop MapReduce</span>
+        </a>
+        <a class="side-link" href="#bang-du-lieu">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M9 10v9m6-9v9"/></svg>
+          <span>Danh sách bản ghi</span>
+        </a>
+      </nav>
+      <div class="side-spacer"></div>
+      <div class="side-dataset">
+        <span class="side-dataset-icon" aria-hidden="true">DB</span>
+        <span><strong>Dữ liệu chuyến bay</strong><small>Tháng 05 / 2026</small></span>
+        <i aria-label="Đã nạp"></i>
+      </div>
 
-  <header class="dau-trang khung">
-    <div class="thuong-hieu">
-      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false">
-        <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/>
-      </svg>
-      <span>AirSA</span>
-    </div>
-    <p id="nguon" class="nguon" role="status" data-che-do="dang-ket-noi">Đang kết nối...</p>
-  </header>
+    </aside>
 
-  <main class="khung">
-    <section class="mo-dau" aria-labelledby="tieu-de">
+    <div class="khung-chinh">
+      <header class="dau-trang khung">
+        <div class="breadcrumb"><span>AIRSA</span><i>/</i><strong>TỔNG QUAN</strong></div>
+        <p id="nguon" class="nguon" role="status" data-che-do="dang-ket-noi">Đang kết nối...</p>
+      </header>
+
+      <main class="khung">
+    <section id="tong-quan" class="mo-dau" aria-labelledby="tieu-de">
       <h1 id="tieu-de">Tình trạng ghế trên các chuyến bay</h1>
       <p class="mo-ta">Dữ liệu tháng 5/2026. <span id="tong-so">Đang tải số liệu...</span></p>
 
-      <div id="khoang" class="khoang" role="img" aria-label="Biểu đồ thể hiện tỷ trọng bản ghi theo trạng thái"></div>
-      <ul id="chu-giai" class="chu-giai" aria-label="Lọc theo trạng thái"></ul>
-      <p class="ghi-chu-du-lieu">Mỗi ô trong sơ đồ biểu thị tỷ trọng bản ghi, không đại diện cho một ghế thực tế.</p>
+      <div class="seat-display">
+        <div class="seat-display-heading"><span>Sơ đồ phân bố dữ liệu</span><small>100 ĐIỂM</small></div>
+        <div id="khoang" class="khoang" role="img" aria-label="Sơ đồ biểu thị tỷ trọng bản ghi theo trạng thái"></div>
+        <ul id="chu-giai" class="chu-giai" aria-label="Lọc theo trạng thái"></ul>
+        <p class="ghi-chu-du-lieu">Mỗi ô biểu thị tỷ trọng bản ghi, không đại diện cho một ghế thực tế.</p>
+      </div>
     </section>
 
-    <section class="thong-ke" aria-label="Thống kê theo nhóm">
+    <section id="thong-ke" class="thong-ke" aria-label="Thống kê theo nhóm">
       <div class="cot">
         <h2>Hãng bay</h2>
         <ol id="tk-hang_bay" class="thanh"></ol>
@@ -126,14 +160,21 @@
       <nav class="phan-trang" aria-label="Phân trang">
         <button type="button" id="trang-truoc" class="nut-phu">Trang trước</button>
         <span id="so-trang" aria-live="polite"></span>
+        <label class="di-toi-trang">
+          <span>Đến trang</span>
+          <input type="number" id="nhap-trang" min="1" step="1" inputmode="numeric" aria-label="Nhập số trang cần mở">
+          <button type="button" id="toi-trang" class="nut-phu">Đi</button>
+        </label>
         <button type="button" id="trang-sau" class="nut-phu">Trang sau</button>
       </nav>
     </section>
-  </main>
+      </main>
 
-  <footer class="chan-trang khung">
-    <p>AirSA - Phân tích dữ liệu tình trạng ghế bằng Hadoop MapReduce và MongoDB.</p>
-  </footer>
+      <footer class="chan-trang khung">
+        <p>AirSA - Phân tích dữ liệu tình trạng ghế bằng Hadoop MapReduce và MongoDB.</p>
+      </footer>
+    </div>
+  </div>
 
   <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>
