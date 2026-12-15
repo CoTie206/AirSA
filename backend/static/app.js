@@ -28,7 +28,7 @@
   const TRUONG_LOC = ['hang_bay', 'noi_di', 'noi_den', 'hang_ghe', 'trang_thai'];
   const BANG_MAU = ['#0b6e99', '#f2a03d', '#c8434f', '#5e9c76', '#7c6a9c', '#8794a3'];
   const SO_GHE = 100;
-  const GIOI_HAN = 15;
+  const GIOI_HAN = 5;
 
   const state = {
     cheDo: 'mau',            // 'that' = dùng API, 'mau' = dữ liệu mẫu
@@ -42,6 +42,35 @@
 
   const $ = (selector) => document.querySelector(selector);
   const dinhDangSo = (n) => Number(n).toLocaleString('vi-VN');
+  const NHAN_HIEN_THI = {
+    hang_bay: {
+      Bamboo: 'Bamboo Airways',
+      Bamboo_Airways: 'Bamboo Airways',
+      Pacific_Airlines: 'Pacific Airlines',
+      VietJet: 'VietJet Air',
+      Vietjet_Air: 'VietJet Air',
+      Vietravel_Airlines: 'Vietravel Airlines',
+      Vietnam_Airlines: 'Vietnam Airlines',
+    },
+    hang_ghe: {
+      hang_nhat: 'Hạng nhất',
+      pho_thong: 'Phổ thông',
+      pho_thong_dac_biet: 'Phổ thông đặc biệt',
+      thuong_gia: 'Thương gia',
+    },
+    trang_thai: {
+      cho_khach: 'Chờ khách',
+      co_khach: 'Có khách',
+      nghi: 'Nghỉ',
+      trong: 'Trống',
+      van_hanh_bat_hop_le: 'Vận hành bất hợp lệ',
+    },
+  };
+
+  function hienThiGiaTri(truong, giaTri) {
+    const giaTriChuoi = String(giaTri ?? '');
+    return NHAN_HIEN_THI[truong]?.[giaTriChuoi] ?? giaTriChuoi.replaceAll('_', ' ');
+  }
 
   function tao(tag, thuocTinh = {}, ...con) {
     const e = document.createElement(tag);
@@ -200,7 +229,7 @@
         }));
       }
     });
-    const mota = trangThai.map((m) => `${m.gia_tri} ${Math.round((m.so_ban_ghi / tong) * 100)}%`).join(', ');
+    const mota = trangThai.map((m) => `${hienThiGiaTri('trang_thai', m.gia_tri)} ${Math.round((m.so_ban_ghi / tong) * 100)}%`).join(', ');
     khoang.setAttribute('aria-label', tong ? `Tỷ trọng bản ghi theo trạng thái: ${mota}` : 'Chưa có dữ liệu để vẽ biểu đồ');
   }
 
@@ -211,7 +240,7 @@
       const phanTram = tong ? Math.round((m.so_ban_ghi / tong) * 100) : 0;
       const nut = tao('button', { type: 'button', 'aria-pressed': String(state.loc.trang_thai === m.gia_tri) },
         tao('i', { style: `--mau:${mauCua(m.gia_tri)}` }),
-        tao('b', { text: m.gia_tri }),
+        tao('b', { text: hienThiGiaTri('trang_thai', m.gia_tri) }),
         tao('span', { text: `${dinhDangSo(m.so_ban_ghi)} (${phanTram}%)` }));
       nut.addEventListener('click', () => datLoc('trang_thai', m.gia_tri));
       ul.append(tao('li', {}, nut));
@@ -224,7 +253,7 @@
     if (!muc.length) { ol.append(tao('li', { class: 'trong', text: 'Chưa có số liệu.' })); return; }
     const lon = Math.max(...muc.map((m) => m.so_ban_ghi));
     muc.forEach((m) => {
-      const ten = truong === 'tuyen' ? `${m.noi_di} → ${m.noi_den}` : m.gia_tri;
+      const ten = truong === 'tuyen' ? `${m.noi_di} → ${m.noi_den}` : hienThiGiaTri(truong, m.gia_tri);
       const dangChon = truong === 'tuyen'
         ? state.loc.noi_di === m.noi_di && state.loc.noi_den === m.noi_den
         : state.loc[truong] === m.gia_tri;
@@ -250,12 +279,13 @@
       tbody.append(tao('tr', {}, tao('td', { class: 'rong', colspan: '6', text: thongBao })));
     }
     ketQua.du_lieu.forEach((b) => {
+      const mauTrangThai = mauCua(b.trang_thai);
       tbody.append(tao('tr', {},
         tao('td', { class: 'ma-chuyen', text: b.chuyen_bay }),
-        tao('td', { text: b.hang_bay }),
+        tao('td', { text: hienThiGiaTri('hang_bay', b.hang_bay) }),
         tao('td', { class: 'tuyen', text: `${b.noi_di} → ${b.noi_den}` }),
-        tao('td', { text: b.hang_ghe }),
-        tao('td', {}, tao('span', { class: 'tt' }, tao('i', { style: `--mau:${mauCua(b.trang_thai)}` }), b.trang_thai)),
+        tao('td', { text: hienThiGiaTri('hang_ghe', b.hang_ghe) }),
+        tao('td', {}, tao('span', { class: 'tt', style: `--mau:${mauTrangThai}` }, tao('i', { style: `--mau:${mauTrangThai}` }), hienThiGiaTri('trang_thai', b.trang_thai))),
         tao('td', { class: 'so', text: `Tháng ${b.thang}` })));
     });
 
@@ -265,9 +295,24 @@
     const den = Math.min(tong, ketQua.trang * GIOI_HAN);
     $('#tom-tat').textContent = tong ? `Hiển thị ${dinhDangSo(tu)} đến ${dinhDangSo(den)} trong ${dinhDangSo(tong)} bản ghi.` : '';
     $('#so-trang').textContent = `Trang ${dinhDangSo(ketQua.trang)} / ${dinhDangSo(soTrang)}`;
+    $('#nhap-trang').value = ketQua.trang;
+    $('#nhap-trang').max = soTrang;
+    $('#toi-trang').disabled = soTrang <= 1;
     $('#trang-truoc').disabled = ketQua.trang <= 1;
     $('#trang-sau').disabled = ketQua.trang >= soTrang;
     state.tongBanGhi = tong;
+  }
+
+  function diToiTrang() {
+    const oNhap = $('#nhap-trang');
+    const trangMuon = Number(oNhap.value);
+    const tongTrang = Math.max(1, Math.ceil(state.tongBanGhi / GIOI_HAN));
+    if (!Number.isInteger(trangMuon)) {
+      oNhap.value = state.trang;
+      return;
+    }
+    state.trang = Math.max(1, Math.min(tongTrang, trangMuon));
+    taiLai();
   }
 
   function veTongSo(tong) {
@@ -356,7 +401,7 @@
     TRUONG_LOC.forEach((t) => {
       const chon = $(`#loc-${t}`);
       chon.replaceChildren(tao('option', { value: '', text: nhan[t] }));
-      (boLoc[t] || []).forEach((giaTri) => chon.append(tao('option', { value: giaTri, text: giaTri })));
+      (boLoc[t] || []).forEach((giaTri) => chon.append(tao('option', { value: giaTri, text: hienThiGiaTri(t, giaTri) })));
       chon.value = state.loc[t];
     });
     // Gán màu theo thứ tự trạng thái để màu ổn định giữa các lần lọc.
@@ -404,6 +449,10 @@
     });
     $('#trang-truoc').addEventListener('click', () => { state.trang -= 1; taiLai(); });
     $('#trang-sau').addEventListener('click', () => { state.trang += 1; taiLai(); });
+    $('#toi-trang').addEventListener('click', diToiTrang);
+    $('#nhap-trang').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); diToiTrang(); }
+    });
     $('#chay-mapreduce').addEventListener('click', chayMapReduceTrenHadoop);
   }
 
@@ -448,5 +497,20 @@
     taiKetQuaMapReduce();
   }
 
+  function khoiTaoDieuHuong() {
+    const links = [...document.querySelectorAll('.side-link')];
+    const breadcrumb = document.querySelector('.breadcrumb strong');
+    links.forEach((link) => link.addEventListener('click', () => {
+      links.forEach((item) => {
+        item.classList.remove('is-active');
+        item.removeAttribute('aria-current');
+      });
+      link.classList.add('is-active');
+      link.setAttribute('aria-current', 'page');
+      if (breadcrumb) breadcrumb.textContent = link.textContent.trim().toLocaleUpperCase('vi');
+    }));
+  }
+
+  khoiTaoDieuHuong();
   khoiDong();
 })();
