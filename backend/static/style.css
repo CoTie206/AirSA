@@ -66,37 +66,36 @@ h1 { position: relative; z-index: 1; max-width: 30ch; margin: 0 0 .4rem; color: 
 .ghi-chu-du-lieu { position: relative; z-index: 1; margin: .65rem 0 0; color: #a8b6d0; font-size: .76rem; }
 
 /* Three compact analytical cards */
-.thong-ke { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 1.25rem 0 1.75rem; }
-.cot { position: relative; min-width: 0; overflow: hidden; padding: 1.2rem 1.25rem; border: 1px solid rgba(219, 227, 239, .95); border-radius: 17px; background: linear-gradient(150deg, #fff, #fbfcff); box-shadow: 0 8px 24px rgba(28, 43, 72, .055); transition: transform .18s ease, box-shadow .18s ease; }
+.thong-ke { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 12px; padding: .75rem 0 1.1rem; }
+.cot { position: relative; min-width: 0; overflow: hidden; padding: .85rem .95rem; border: 1px solid rgba(219, 227, 239, .95); border-radius: 15px; background: linear-gradient(150deg, #fff, #fbfcff); box-shadow: 0 6px 18px rgba(28, 43, 72, .05); transition: transform .18s ease, box-shadow .18s ease; }
 .cot::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: linear-gradient(180deg, #6d91ff, #a28aff); opacity: .8; }
 .cot:hover { transform: translateY(-3px); box-shadow: 0 15px 32px rgba(28, 43, 72, .09); }
 h2 { margin: 0 0 .8rem; color: #1c2b49; font-size: 1rem; line-height: 1.35; font-weight: 700; letter-spacing: -.015em; }
-.cot h2 { min-height: 1.5rem; margin-bottom: .7rem; }
-.thanh { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; }
-.thanh button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem .65rem; width: 100%; margin: 0; padding: .48rem .5rem; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: inherit; font-size: .8rem; text-align: left; cursor: pointer; transition: background .15s; }
+.cot h2 { min-height: 0; margin-bottom: .45rem; font-size: .92rem; }
+.thanh { display: grid; gap: .08rem; max-height: 220px; overflow-y: auto; margin: 0; padding: 0 .22rem 0 0; list-style: none; scrollbar-color: #bdcce0 #f2f5f9; scrollbar-width: thin; }
+.thanh button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .16rem .55rem; width: 100%; margin: 0; padding: .28rem .38rem; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: inherit; font-size: .74rem; line-height: 1.35; text-align: left; cursor: pointer; transition: background .15s; }
 .thanh button:hover, .thanh button[aria-pressed="true"] { background: #f1f4fc; }
-.thanh .so-luong { color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
-.thanh .vet { grid-column: 1 / -1; height: 6px; overflow: hidden; border-radius: 99px; background: #edf1f8; }
+.thanh .so-luong { color: var(--muted); font-size: .7rem; font-variant-numeric: tabular-nums; }
+.thanh .vet { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 99px; background: #edf1f8; }
 .thanh .vet i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #748eff, #9273eb); }
 .thanh .tuyen-ten { display: inline-flex; align-items: center; gap: .4rem; }
 .thanh .trong { padding: .6rem .4rem; color: var(--muted); font-size: .8rem; }
 
 /* Shared surfaces, MapReduce module, and records */
 .du-lieu { margin: 0 0 1.5rem; padding: clamp(18px, 2.6vw, 28px); border: 1px solid rgba(222, 229, 240, .95); border-radius: 21px; background: linear-gradient(150deg, #fff, #fcfdff); box-shadow: 0 12px 34px rgba(25, 39, 67, .06); }
-.mapreduce { position: relative; overflow: hidden; border-color: #e3e2f4; background: radial-gradient(ellipse at 100% 0, rgba(121, 102, 225, .09), transparent 33rem), linear-gradient(145deg, #fff, #fcfbff); }
-.mapreduce::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: linear-gradient(90deg, #637df3, #8b6de5 52%, #c08cf2); }
-.mapreduce-dau-muc { display: flex; align-items: center; justify-content: space-between; gap: 1.4rem; margin-bottom: 1.1rem; }
-.mapreduce-dau-muc h2 { display: flex; align-items: center; gap: .55rem; margin: 0 0 .42rem; color: #1c2b49; font-size: 1.14rem; }
-.mapreduce-dau-muc h2::before { content: "MR"; display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid #e0dcff; border-radius: 11px; background: linear-gradient(145deg, #f3f1ff, #e9e6ff); color: #6553d5; font-size: .7rem; font-weight: 800; letter-spacing: .02em; box-shadow: 0 4px 10px rgba(94, 79, 202, .1); }
-.mapreduce-mo-ta { max-width: 72ch; margin: 0; color: #7b849b; font-size: .77rem; }
+.mapreduce { padding: 1.1rem 1.2rem 1rem; border-color: #dce5f1; border-radius: 18px; background: linear-gradient(135deg, #fff 18%, #f9fbff 100%); box-shadow: 0 12px 30px rgba(34, 55, 91, .07); }
+.mapreduce-dau-muc { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
+.mapreduce-dau-muc h2 { display: flex; align-items: center; gap: .65rem; margin: 0 0 .35rem; color: #1c3154; font-size: 1.02rem; letter-spacing: -.02em; }
+.mapreduce-dau-muc h2::before { content: ""; display: inline-block; width: 4px; height: 19px; flex: none; border-radius: 99px; background: linear-gradient(180deg, #4388dc, #7d76e8); }
+.mapreduce-mo-ta { max-width: 80ch; margin: 0; color: #687994; font-size: .7rem; line-height: 1.5; }
 .nut-phu { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: .48rem .85rem; border: 1px solid #ccd8e7; border-radius: 9px; background: #fff; color: var(--navy); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .15s; }
 .nut-phu:hover:not(:disabled) { border-color: #668cff; background: #668cff; color: #fff; transform: translateY(-1px); }
 .nut-phu:disabled { opacity: .48; cursor: not-allowed; }
-#chay-mapreduce { flex: none; min-height: 42px; padding-inline: 1rem; border: 1px solid #6559d6; border-radius: 11px; background: linear-gradient(135deg, #7265e5, #554bbd); color: #fff; font-size: .76rem; letter-spacing: .005em; box-shadow: 0 7px 16px rgba(92, 79, 201, .22); }
-#chay-mapreduce:hover:not(:disabled) { border-color: #4d43b3; background: linear-gradient(135deg, #6559d8, #4940aa); box-shadow: 0 9px 20px rgba(92, 79, 201, .28); }
+#chay-mapreduce { flex: none; min-height: 35px; padding: .32rem .68rem; border: 1px solid #294b76; border-radius: 8px; background: linear-gradient(100deg, #203c63, #294b76); color: #fff; font-size: .71rem; box-shadow: 0 4px 10px rgba(30, 58, 94, .13); }
+#chay-mapreduce:hover:not(:disabled) { border-color: #203c63; background: #203c63; box-shadow: 0 6px 13px rgba(30, 58, 94, .2); }
 #chay-mapreduce[aria-busy="true"] { opacity: .7; cursor: wait; }
-.mapreduce-thong-bao { display: flex; align-items: center; min-height: 36px; margin: 0 0 .45rem; padding: .45rem .75rem; border: 1px solid #e8e4ff; border-radius: 9px; background: rgba(245, 243, 255, .8); color: #5f55aa; font-size: .76rem; font-weight: 600; }
-.mapreduce-chi-tiet { margin: 0 0 .75rem; padding: .55rem .7rem; border: 1px solid #edf0f6; border-radius: 9px; background: rgba(248, 249, 253, .82); color: #707c93; font-size: .68rem; line-height: 1.55; overflow-wrap: anywhere; }
+.mapreduce-thong-bao { display: flex; align-items: center; min-height: 28px; margin: 0; padding: .15rem .1rem .38rem; border: 0; background: transparent; color: #637897; font-size: .69rem; font-weight: 600; }
+.mapreduce-chi-tiet { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin: 0 0 .5rem; padding: .45rem .6rem; border: 1px solid #e1e9f5; border-radius: 9px; background: linear-gradient(110deg, #f0f6ff, #f7f5ff 76%, #f8faff); color: #526782; font-size: .68rem; line-height: 1.5; overflow-wrap: anywhere; }
 .bang-cuon { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
 table { width: 100%; min-width: 650px; border-collapse: separate; border-spacing: 0; font-size: .78rem; }
 th, td { padding: .62rem .8rem; border-bottom: 1px solid #edf0f5; text-align: left; white-space: nowrap; }
@@ -106,19 +105,20 @@ thead th:last-child { border-top-right-radius: 10px; }
 tbody tr:last-child td { border-bottom: 0; }
 tbody tr:hover { background: #f8faff; }
 .so { text-align: right; font-variant-numeric: tabular-nums; }
-.mapreduce .bang-cuon { border-color: #e9eaf2; box-shadow: 0 4px 14px rgba(37, 43, 77, .035); }
-.mapreduce table { min-width: 0; table-layout: fixed; font-size: .77rem; }
-.mapreduce th, .mapreduce td { padding: .62rem .85rem; }
-.mapreduce th { background: #f5f4fc; color: #716b94; font-size: .65rem; letter-spacing: .075em; }
-.mapreduce th:first-child, .mapreduce td:first-child { width: 24%; }
-.mapreduce th:nth-child(2), .mapreduce td:nth-child(2) { width: 56%; }
-.mapreduce th:last-child, .mapreduce td:last-child { width: 20%; }
-.mapreduce tbody tr:nth-child(even) { background: #fcfbff; }
-.mapreduce tbody tr:hover { background: #f5f3ff; }
-.mapreduce tbody td:first-child { color: #6254bc; font-size: .73rem; font-weight: 700; }
-.mapreduce tbody td:nth-child(2) { overflow-wrap: anywhere; white-space: normal; }
-.mapreduce tbody td:last-child { color: #433b87; font-size: .8rem; font-weight: 750; font-variant-numeric: tabular-nums; }
-.mapreduce .ghi-chu-du-lieu { color: #8b93a7; }
+.mapreduce .bang-cuon { max-height: min(58vh, 460px); overflow: auto; border-color: #e1e8f2; border-radius: 10px; box-shadow: 0 4px 12px rgba(30, 45, 72, .04); scrollbar-color: #bdcce0 #f2f5f9; scrollbar-width: thin; }
+.mapreduce table { min-width: 600px; table-layout: auto; font-size: .74rem; }
+.mapreduce table th { position: sticky; top: 0; z-index: 1; padding: .56rem .72rem; border-bottom: 0; background: linear-gradient(100deg, #203c63, #294b76); color: #edf4ff; font-size: .64rem; letter-spacing: .065em; }
+.mapreduce table td { height: 39px; padding: .42rem .72rem; }
+.mapreduce th:first-child, .mapreduce td:first-child { min-width: 150px; width: 24%; }
+.mapreduce th:nth-child(2), .mapreduce td:nth-child(2) { min-width: 180px; width: 56%; }
+.mapreduce th:last-child, .mapreduce td:last-child { min-width: 110px; width: 20%; }
+.mapreduce tbody tr:nth-child(odd) { background: #fff; }
+.mapreduce tbody tr:nth-child(even) { background: #f6f9fe; }
+.mapreduce tbody tr:hover { background: #eaf2ff; }
+.mapreduce tbody td:first-child { color: #2f5d9e; font-size: .71rem; font-weight: 700; }
+.mapreduce tbody td:nth-child(2) { color: #60748f; font-size: .72rem; overflow-wrap: anywhere; white-space: normal; }
+.mapreduce tbody td:last-child { color: #213552; font-size: .75rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.mapreduce .ghi-chu-du-lieu { margin: .45rem 0 0; color: #8794a8; font-size: .66rem; }
 
 /* Filters and flight records */
 #tieu-de-bang { margin-bottom: 1rem; }
@@ -166,15 +166,12 @@ tbody tr:hover { background: #f8faff; }
   .mapreduce-dau-muc { gap: .8rem; }
   #chay-mapreduce { width: 100%; }
   .mapreduce-chi-tiet { font-size: .64rem; }
-  .mapreduce .bang-cuon { overflow: visible; border: 0; background: transparent; box-shadow: none; }
-  .mapreduce table, .mapreduce tbody { display: block; width: 100%; }
-  .mapreduce thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
-  .mapreduce tbody { display: grid; gap: .5rem; }
-  .mapreduce tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .1rem .65rem; padding: .65rem .7rem; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
-  .mapreduce tbody td { padding: 0; border: 0; white-space: normal; }
-  .mapreduce tbody td:first-child { grid-column: 1 / -1; color: #7163c0; font-size: .64rem; letter-spacing: .05em; text-transform: uppercase; }
-  .mapreduce tbody td:nth-child(2) { grid-column: 1 / 2; font-size: .77rem; }
-  .mapreduce tbody td:last-child { grid-column: 2 / 3; grid-row: 2; align-self: center; padding: .15rem .48rem; border-radius: 999px; background: #f0edff; color: #50469c; font-size: .73rem; }
+  .mapreduce { padding: .9rem .7rem .75rem; border-radius: 14px; }
+  .mapreduce-dau-muc { align-items: flex-start; flex-direction: column; gap: .65rem; }
+  #chay-mapreduce { width: 100%; }
+  .mapreduce-chi-tiet { gap: .25rem .7rem; font-size: .64rem; }
+  .mapreduce .bang-cuon { max-height: 55vh; overflow: auto; }
+  .mapreduce table { min-width: 600px; }
   .bo-loc { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; padding: .7rem; }
   .bo-loc .o-tim, .bo-loc .nut-phu { grid-column: 1 / -1; }
   .phan-trang { flex-wrap: wrap; }
